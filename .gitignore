@@ -1,0 +1,35 @@
+# Raw data stays out of the repo (team plan, Project 0). _shared.R downloads it
+# on first run and caches it locally.
+ultimate_ufc_dataset.csv
+*.csv
+!rubrics/*.csv
+
+# Quarto / knitr build artefacts
+/.quarto/
+*_files/
+*_cache/
+
+# R session junk
+.Rhistory
+.RData
+.Rproj.user/
+.Rproj.user
+
+# LaTeX intermediates from the Beamer render
+*.aux
+*.log
+*.nav
+*.out
+*.snm
+*.toc
+*.vrb
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Internal tooling telemetry - never publish
+.claude/
+
+# Course materials (c) the instructor - on Canvas, not redistributed here
+rubrics/

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Decides a UFC Fight? — 36-315 Final Project</title>
+<style>
+  :root {
+    --ground:#f4f7f7; --surface:#ffffff; --surface-alt:#eaf0f1;
+    --ink:#10181b; --ink-soft:#43555a; --ink-faint:#71858b;
+    --rule:#d2dddf; --rule-soft:#e3ebec;
+    --accent:#185f6b; --ok:#2f6a45; --ok-soft:#d8ebdf;
+    --wait:#8a6016; --wait-soft:#f3e7cd;
+    --shadow:0 1px 2px rgba(16,24,27,.06), 0 6px 20px rgba(16,24,27,.05);
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground:#0c1214; --surface:#141d20; --surface-alt:#1b262a;
+      --ink:#e8f0f1; --ink-soft:#a7bcc0; --ink-faint:#7b9196;
+      --rule:#2b3a3e; --rule-soft:#1f2c30;
+      --accent:#6fc3cf; --ok:#86cfa3; --ok-soft:#16301f;
+      --wait:#dcb86a; --wait-soft:#332714;
+      --shadow:0 1px 2px rgba(0,0,0,.4), 0 6px 20px rgba(0,0,0,.3);
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground:#0c1214; --surface:#141d20; --surface-alt:#1b262a;
+    --ink:#e8f0f1; --ink-soft:#a7bcc0; --ink-faint:#7b9196;
+    --rule:#2b3a3e; --rule-soft:#1f2c30;
+    --accent:#6fc3cf; --ok:#86cfa3; --ok-soft:#16301f;
+    --wait:#dcb86a; --wait-soft:#332714;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 6px 20px rgba(0,0,0,.3);
+  }
+  *,*::before,*::after { box-sizing:border-box; }
+  body {
+    margin:0; padding:0 20px 72px; background:var(--ground); color:var(--ink);
+    font-family:var(--sans); font-size:16px; line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap { max-width:860px; margin:0 auto; }
+  .eyebrow {
+    font-size:11.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--accent); margin:0 0 10px;
+  }
+  header { padding:60px 0 26px; border-bottom:2px solid var(--ink); }
+  h1 {
+    font-size:clamp(30px,5.4vw,48px); line-height:1.07; font-weight:800;
+    letter-spacing:-.022em; margin:0 0 14px; text-wrap:balance;
+  }
+  .standfirst { font-size:17.5px; color:var(--ink-soft); margin:0; max-width:60ch; }
+  .byline { margin:18px 0 0; font-size:14px; color:var(--ink-faint); }
+
+  h2 { font-size:21px; font-weight:750; letter-spacing:-.012em; margin:48px 0 4px; }
+  .lede { color:var(--ink-soft); margin:0 0 18px; max-width:66ch; }
+
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; margin-top:22px; }
+  a.card {
+    display:block; text-decoration:none; color:inherit; background:var(--surface);
+    border:1px solid var(--rule); border-top:3px solid var(--accent); border-radius:3px;
+    padding:18px; box-shadow:var(--shadow); transition:transform .12s ease, box-shadow .12s ease;
+  }
+  a.card:hover, a.card:focus-visible { transform:translateY(-2px); box-shadow:0 2px 4px rgba(16,24,27,.08), 0 12px 28px rgba(16,24,27,.09); }
+  a.card:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+  a.card .k { font-weight:700; font-size:16.5px; margin:0 0 4px; }
+  a.card .d { font-size:13.5px; color:var(--ink-faint); margin:0; }
+  a.card .f { font-family:var(--mono); font-size:11px; color:var(--accent); font-weight:600; letter-spacing:.04em; text-transform:uppercase; margin:10px 0 0; }
+
+  .finding { margin-top:22px; background:var(--surface); border:1px solid var(--rule); border-left:3px solid var(--accent); border-radius:0 3px 3px 0; padding:18px 20px; }
+  .finding p { margin:0; color:var(--ink-soft); }
+  .finding p + p { margin-top:10px; }
+  .finding strong { color:var(--ink); }
+
+  .tbl-wrap { overflow-x:auto; margin-top:18px; border:1px solid var(--rule); border-radius:3px; background:var(--surface); }
+  table { border-collapse:collapse; width:100%; font-size:14.5px; min-width:560px; }
+  th { text-align:left; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-faint); font-weight:700; padding:11px 14px; border-bottom:1px solid var(--rule); background:var(--surface-alt); white-space:nowrap; }
+  td { padding:11px 14px; border-bottom:1px solid var(--rule-soft); vertical-align:top; }
+  tr:last-child td { border-bottom:0; }
+  .pill { display:inline-block; font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; padding:3px 8px; border-radius:2px; white-space:nowrap; }
+  .p-ok{ background:var(--ok-soft); color:var(--ok); }
+  .p-wait{ background:var(--wait-soft); color:var(--wait); }
+
+  footer { margin-top:54px; padding-top:18px; border-top:1px solid var(--rule); font-size:13px; color:var(--ink-faint); }
+  footer a { color:var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="eyebrow">36-315 Statistical Graphics &amp; Visualization · Carnegie Mellon · Fall 2026</p>
+  <h1>What Decides a UFC Fight?</h1>
+  <p class="standfirst">Given only what is known before the opening bell, how much of a fight can actually be predicted? Four questions over 7,177 fights, March 2010 to March 2026.</p>
+  <p class="byline">Sam Ethan Mathew · Meera Rajendran · Jacob Quan · Harrison Quach</p>
+</header>
+
+<h2>Read the project</h2>
+<div class="cards">
+  <a class="card" href="report.html">
+    <p class="k">The report</p>
+    <p class="d">Full analysis — research questions, graphs, statistical tests and conclusions.</p>
+    <p class="f">HTML</p>
+  </a>
+  <a class="card" href="slides.pdf">
+    <p class="k">The slides</p>
+    <p class="d">In-class presentation deck, one graph per group member.</p>
+    <p class="f">PDF</p>
+  </a>
+  <a class="card" href="team-handbook.html">
+    <p class="k">Team handbook</p>
+    <p class="d">Deadlines, checklists and what each rubric item is worth.</p>
+    <p class="f">HTML · internal</p>
+  </a>
+</div>
+
+<h2>The finding so far</h2>
+<div class="finding">
+  <p>Weight division predicts how long a fight lasts remarkably well. The share of bouts reaching the final bell falls from <strong>67%</strong> in women's strawweight to <strong>38%</strong> in heavyweight — a 29-point spread on the same fifteen minutes.</p>
+  <p>But the prediction <strong>saturates at the top</strong>. Light heavyweight and heavyweight are statistically indistinguishable (two-sample KS test, D = 0.047, p = 0.63), so the weight ordering holds across nine divisions and then simply stops.</p>
+  <p>The effect is also narrower than it first appears. Finishes in rounds two and three are nearly constant across all eleven divisions, so essentially the entire signal is <strong>finishing in round one versus going the distance</strong>. Weight does not make fights end gradually sooner — it makes them more likely to end immediately.</p>
+</div>
+
+<h2>Research questions</h2>
+<p class="lede">One per group member, each isolating a single pre-fight factor.</p>
+<div class="tbl-wrap">
+  <table>
+    <thead><tr><th>Question</th><th>Lead</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>Do the eleven weight divisions sort into a few distinct fight-length profiles, and does that ordering track weight all the way up?</td><td>Sam</td><td><span class="pill p-ok">Complete</span></td></tr>
+      <tr><td>How has the mix of fight finishes changed across eras, and does it differ by division?</td><td>Jacob</td><td><span class="pill p-wait">In progress</span></td></tr>
+      <tr><td>How does the predictive accuracy of betting odds vary with fighter experience and matchup competitiveness?</td><td>Harrison</td><td><span class="pill p-wait">In progress</span></td></tr>
+      <tr><td>Does the younger fighter win more often as the age gap grows, and does that depend on division?</td><td>Meera</td><td><span class="pill p-wait">In progress</span></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<footer>
+  Data: <a href="https://github.com/rfordatascience/tidytuesday/blob/main/data/2026/2026-07-07/readme.md">TidyTuesday, week of 2026-07-07</a> — UFC athletes and fight data, compiled by the <code>fightr</code> package from UFCStats, the Octagon API and Kaggle. One row is one fight.
+</footer>
+
+</div>
+</body>
+</html>

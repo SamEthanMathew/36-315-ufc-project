@@ -1,0 +1,134 @@
+---
+title: "What Decides a UFC Fight?"
+author: "Sam Ethan Mathew · Meera Rajendran · Jacob Quan · Harrison Quach"
+date: "2026-12-07"
+format:
+  beamer:
+    aspectratio: 169
+    theme: default
+    colortheme: dove
+    fig-width: 11
+    fig-height: 5.0
+    include-in-header:
+      text: |
+        \setbeamertemplate{navigation symbols}{}
+        \setbeamerfont{frametitle}{size=\large,series=\bfseries}
+execute:
+  warning: false
+  message: false
+  echo: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+source("_shared.R")
+```
+
+<!-- =====================================================================
+TEAM: SLIDE RULES — read before you build your slide.
+
+* Slides are due Mon Dec 7, 11:59 PM ET, as a **PDF**. Render with:
+      quarto render slides.qmd --to beamer
+* You get **ONE slide** and **ONE minute**.
+* ASSERTION-EVIDENCE MODEL: the slide TITLE must be a full sentence stating
+  your finding. A title like "Research Question #2 Graphic" loses points —
+  the rubric calls this out by name.
+* 50 of your 100 presentation points are the five graph requirements, scored
+  ALL-OR-NOTHING at 10 points each:
+      1. at least two variables (a dendrogram does NOT count)
+      2. addresses your research question, and only yours
+      3. contains one variable nobody else uses
+      4. a graph type nobody else uses
+      5. text / annotation on the graph
+* Another 20 points are graph quality, and 10 points are for explaining what
+  EACH AESTHETIC means. Be ready to say out loud what x, y, colour and shape
+  each encode.
+===================================================================== -->
+
+## What an observation is
+
+::: {.columns}
+::: {.column width="58%"}
+
+**One row = one UFC fight.**
+
+- `r format(nrow(ufc_raw), big.mark = ",")` bouts, March 2010 – March 2026
+- 11 weight divisions, Women's Strawweight to Heavyweight
+- 118 variables per fight
+
+**What we measure about each fight**
+
+- How long it lasted, and in which round it ended
+- Who won, and how
+- Both fighters' age, reach, and career record
+- Pre-fight betting odds
+
+:::
+::: {.column width="42%"}
+
+```{r}
+#| fig-width: 4.6
+#| fig-height: 3.4
+ufc |>
+  count(weight_class) |>
+  ggplot(aes(x = n, y = fct_rev(weight_class), fill = weight_class)) +
+  geom_col() +
+  scale_fill_manual(values = pal_div, guide = "none") +
+  labs(x = "Fights", y = NULL) +
+  theme_315(9)
+```
+
+:::
+:::
+
+## Fight length tracks weight — until it stops at the top
+
+```{r}
+#| fig-width: 13.0
+#| fig-height: 5.4
+#| out-width: "100%"
+source("graphs/sam_g1.R")
+g1
+```
+
+<!-- SAM'S ONE MINUTE:
+  Aesthetics: x = minutes elapsed; y = share of bouts still going; colour =
+  weight division, light to dark by weight rank; the in-panel key lists every
+  division with its sample size.
+  Takeaway: the curves stack in weight order from the first minute, 67% down to
+  38% at the final bell — but light heavyweight and heavyweight are
+  indistinguishable (KS test p = 0.63), so the ordering saturates at the top. -->
+
+## <!-- TODO Jacob: one sentence stating your finding -->
+
+```{r}
+#| eval: false
+#| out-width: "100%"
+source("graphs/jacob_g1.R")
+g1
+```
+
+<!-- JACOB: note your aesthetics and your one-sentence takeaway here. -->
+
+## <!-- TODO Harrison: one sentence stating your finding -->
+
+```{r}
+#| eval: false
+#| out-width: "100%"
+source("graphs/harrison_g1.R")
+g1
+```
+
+<!-- HARRISON: note your aesthetics and your one-sentence takeaway here. -->
+
+## <!-- TODO Meera: one sentence stating your finding -->
+
+```{r}
+#| eval: false
+#| out-width: "100%"
+source("graphs/meera_g1.R")
+g1
+```
+
+<!-- MEERA: note your aesthetics and your one-sentence takeaway here. -->

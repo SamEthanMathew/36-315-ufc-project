@@ -1,0 +1,394 @@
+---
+title: "What Decides a UFC Fight?"
+subtitle: "36-315 Final Project · Fall 2026"
+author: "Sam Ethan Mathew · Meera Rajendran · Jacob Quan · Harrison Quach"
+date: "2026-12-07"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 2
+    fig-width: 11
+    fig-height: 6.2
+    embed-resources: true
+    code-fold: true
+    code-summary: "Show code"
+execute:
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+source("_shared.R")
+knitr::opts_chunk$set(echo = FALSE)
+```
+
+<!-- =====================================================================
+TEAM: HOW TO USE THIS FILE
+
+1.  Put your graph code in `graphs/<yourname>_g1.R` and `graphs/<yourname>_g2.R`.
+    Each file should END by leaving the finished plot in an object named g1 / g2.
+2.  `source("_shared.R")` has already run. Use `ufc`, `div_order`, `pal_div`
+    and `theme_315()`. Do NOT re-read the CSV or redefine the palette.
+3.  Fill in every block marked TODO, then delete the TODO comment.
+4.  Each graph needs a motivating sentence BEFORE it and an interpretation
+    AFTER it. Every missing interpretation costs 2.5 points.
+5.  Remove `#| eval: false` from your chunks once your graph files exist.
+6.  Render with:  quarto render report.qmd
+===================================================================== -->
+
+# Executive summary
+
+A UFC fight is decided by a huge number of things at once — who is bigger, who
+is younger, who is more experienced, what the betting markets expect, and how
+the fight is allowed to end. This project asks a simple version of a hard
+question: **given only what we know before the opening bell, how much of what
+happens can we actually predict?**
+
+We approach that through four smaller questions, one per group member, each
+isolating a single pre-fight factor: the weight division a fight takes place in,
+the era it happens in, the age gap between the two fighters, and what the
+betting market thought beforehand. Each question is answered with two graphs
+built from the same set of `r format(nrow(ufc_raw), big.mark = ",")` fights.
+
+The answer that emerges from the fight-length question is that a pre-fight
+factor can be strongly predictive and still run out of explanatory power. Weight
+division predicts how long a fight lasts remarkably well — the share of bouts
+reaching the final bell falls from 67% in women's strawweight to 38% in
+heavyweight — but the prediction stops working at the top of the card. Light
+heavyweight and heavyweight are statistically indistinguishable from each other
+(KS test, p = 0.63), so knowing a fight is "heavier" is useful right up until it
+isn't.
+
+<!-- TODO (whole team, write once all four questions are done): add 3-4
+     sentences here summarising what Jacob's, Harrison's and Meera's questions
+     found, then one sentence on what the four answers say together. Write for
+     a CMU undergraduate who has NOT taken this course — this report is made
+     public to the Statistics & Data Science department around Dec 11. -->
+
+::: {.callout-note}
+## To add
+One short paragraph summarising the findings from Questions 2, 3 and 4.
+:::
+
+# The data
+
+We use the **UFC fight dataset** compiled by the `fightr` R package from UFCStats,
+the Octagon API, and public betting markets, distributed through the R for Data
+Science TidyTuesday project (week of 2026-07-07).
+
+- **One row is one fight.** Each record is a single bout between a "Red" corner
+  fighter and a "Blue" corner fighter.
+- **`r format(nrow(ufc_raw), big.mark = ",")` fights**, from **March 2010 to March 2026**.
+- **118 variables** per bout: the division and scheduled length, both fighters'
+  physical attributes and career records, pre-fight betting odds, and how and
+  when the fight ended.
+
+```{r}
+#| label: tbl-dict
+tibble::tribble(
+  ~Variable,               ~Type,          ~`What it means`,
+  "weight_class",          "Categorical",  "One of 11 divisions, Women's Strawweight up to Heavyweight",
+  "total_fight_time_secs", "Quantitative", "How long the fight lasted, in seconds",
+  "finish_round",          "Categorical",  "Which round the fight ended in (1, 2 or 3)",
+  "no_of_rounds",          "Categorical",  "Scheduled length: 3 rounds normally, 5 for title fights",
+  "winner",                "Categorical",  "Which corner won, Red or Blue",
+  "finish",                "Categorical",  "How it ended: KO/TKO, submission, or a decision",
+  "date",                  "Date",         "When the fight took place",
+  "age_dif",               "Quantitative", "Age gap between the two fighters, in years",
+  "r_odds / b_odds",       "Quantitative", "Pre-fight American betting odds for each corner"
+) |>
+  knitr::kable(caption = "Variables used in this report.")
+```
+
+## Sample scope
+
+Each question uses a slightly different subset of the fights, for reasons
+specific to that question. We state them together here so that percentages
+quoted in different sections can be compared correctly.
+
+<!-- TODO (team decision - DO NOT SKIP). Sam's row is filled in as the example. -->
+
+| Question | Sample used | Why |
+|---|---|---|
+| Fight length (Sam) | Standard three-round bouts with a decided winner, **n = `r format(nrow(bouts3), big.mark = ",")`** | Every fight must have the same 15 minutes available, or durations are not comparable |
+| Finish mix (Jacob) | *TODO* | *TODO* |
+| Betting accuracy (Harrison) | *TODO* | *TODO* |
+| Age gap (Meera) | *TODO* | *TODO* |
+
+# Research questions
+
+1. **Fight length (Sam).** Do the eleven weight divisions sort into a small
+   number of distinct fight-length profiles, and does that ordering track weight
+   all the way up?
+2. **Finish mix (Jacob).** *TODO — state as one clear question.*
+3. **Betting accuracy (Harrison).** *TODO — state as one clear question.*
+4. **Age gap (Meera).** *TODO — state as one clear question.*
+
+<!-- Each question is worth 2.25 points for being CLEARLY STATED, plus a shared
+     0-5 quality rating. A shallow question ("what does the distribution of X
+     look like?") scores badly. Motivate it with real-world context. -->
+
+---
+
+# Question 1 — How long do fights last, and does weight explain it?
+
+Every standard UFC bout is scheduled for three five-minute rounds, so each fight
+has the same fifteen minutes available. What differs is how much of it gets used.
+If heavier fighters really do end fights sooner, that should show up not as a
+difference in averages but as a difference in the *shape* of the whole
+distribution — so we begin by plotting that shape directly.
+
+A note on summaries: six of the eleven divisions have a **median duration of
+exactly 15.0 minutes**, because more than half of their bouts reach the final
+bell. The median is pinned against the ceiling and cannot separate them. Both
+graphs below therefore work with the full distribution rather than a summary.
+
+```{r}
+#| label: fig-sam-1
+#| fig-width: 13.2
+#| fig-height: 6.6
+source("graphs/sam_g1.R")
+g1
+```
+
+Fight length is ordered by weight, and the order is visible from the first minute
+onward. At the final bell, 67% of women's strawweight bouts are still going
+against 38% of heavyweight bouts — a 29-point spread on the same fifteen minutes.
+
+But the ordering does not continue all the way up. Light heavyweight and
+heavyweight finish at 38.9% and 38.4%, and a bootstrap confidence interval for
+that difference includes zero. The gradient tracks weight up to light heavyweight
+and then **saturates**: the top two divisions are one profile, not two.
+
+Having established that the distributions differ, we next ask whether the eleven
+divisions collapse into a smaller number of groups.
+
+```{r}
+#| label: fig-sam-2
+#| fig-width: 11
+#| fig-height: 5.5
+source("graphs/sam_g2.R")
+g2
+```
+
+Clustering the divisions on their timing signature alone produces three groups:
+the heaviest divisions, the lightest women's divisions, and a broad middle. The
+grouping is only partly stable. Across four feature sets and three linkage
+methods, `{Light Heavyweight, Heavyweight}` and
+`{Women's Strawweight, Women's Flyweight}` hold together in all twelve
+specifications, but **middleweight moves** — it joins the heavy group in six and
+the middle group in five.
+
+The columns also localise the effect. Round-2 finishes (12–21%) and round-3
+finishes (6–9%) are nearly flat across all eleven divisions. Essentially the
+entire between-division signal lives in one contrast: **finishing in round one
+versus going the distance.** Weight does not make fights end steadily earlier
+throughout — it makes them more likely to end immediately.
+
+---
+
+# Question 2 — <!-- TODO: Jacob, a title that states the finding -->
+
+<!-- TODO (Jacob): one short paragraph motivating the question and naming the
+     variables you are about to plot. -->
+
+```{r}
+#| label: fig-jacob-1
+#| eval: false
+source("graphs/jacob_g1.R")
+g1
+```
+
+<!-- TODO (Jacob): interpretation. What does the graph show, and what is the
+     takeaway for your research question? -->
+
+```{r}
+#| label: fig-jacob-2
+#| eval: false
+source("graphs/jacob_g2.R")
+g2
+```
+
+<!-- TODO (Jacob): interpretation. -->
+
+---
+
+# Question 3 — <!-- TODO: Harrison, a title that states the finding -->
+
+<!-- TODO (Harrison): motivation. -->
+
+```{r}
+#| label: fig-harrison-1
+#| eval: false
+source("graphs/harrison_g1.R")
+g1
+```
+
+<!-- TODO (Harrison): interpretation. -->
+
+```{r}
+#| label: fig-harrison-2
+#| eval: false
+source("graphs/harrison_g2.R")
+g2
+```
+
+<!-- TODO (Harrison): interpretation. -->
+
+---
+
+# Question 4 — <!-- TODO: Meera, a title that states the finding -->
+
+<!-- TODO (Meera): motivation. -->
+
+```{r}
+#| label: fig-meera-1
+#| eval: false
+source("graphs/meera_g1.R")
+g1
+```
+
+<!-- TODO (Meera): interpretation. -->
+
+```{r}
+#| label: fig-meera-2
+#| eval: false
+source("graphs/meera_g2.R")
+g2
+```
+
+<!-- TODO (Meera): interpretation. -->
+
+---
+
+# Formal statistical analysis
+
+> The rubric requires **at least one formal statistical analysis** to complement
+> a graph. This section satisfies that requirement for the whole report.
+
+The survival curves in Question 1 make a claim about entire distributions rather
+than about averages, so the natural test is the **two-sample Kolmogorov–Smirnov
+test**, which measures the largest vertical gap between two cumulative
+distributions — exactly the gap the eye reads off the graph. Because fight
+durations contain heavy ties at the fifteen-minute ceiling, we compute the
+p-value by permutation (2,000 relabellings) rather than trusting the asymptotic
+formula, which assumes continuous data with no ties.
+
+```{r}
+#| label: ks-test
+#| echo: true
+set.seed(315)
+dur <- function(d) bouts3$total_fight_time_secs[bouts3$weight_class == d]
+
+# Tie-safe two-sample KS statistic: the largest gap between two ECDFs
+ks_D <- function(x, y) {
+  z <- sort(unique(c(x, y)))
+  max(abs(ecdf(x)(z) - ecdf(y)(z)))
+}
+perm_ks <- function(x, y, B = 2000) {
+  obs <- ks_D(x, y); pool <- c(x, y); nx <- length(x)
+  null <- replicate(B, { i <- sample(length(pool), nx); ks_D(pool[i], pool[-i]) })
+  c(D = obs, `p (permutation)` = (1 + sum(null >= obs)) / (B + 1))
+}
+
+rbind(
+  `Extremes: W-Strawweight vs Light Heavyweight` =
+    perm_ks(dur("Women's Strawweight"), dur("Light Heavyweight")),
+  `Plateau: Light Heavyweight vs Heavyweight` =
+    perm_ks(dur("Light Heavyweight"), dur("Heavyweight"))
+) |> round(4) |> knitr::kable()
+```
+
+The two tests answer the two halves of the question. Comparing the extremes gives
+**D = 0.310, p = 0.0005**: the lightest division and one of the heaviest have
+genuinely different duration distributions, so the separation visible in the
+graph is not sampling noise. Comparing the top two divisions gives **D = 0.047,
+p = 0.63**: no detectable difference at all.
+
+That second result is the important one. It is what "the ordering saturates"
+means stated as a formal test, and it agrees with the bootstrap confidence
+interval reported above. Weight predicts fight length across most of the range,
+and then stops predicting it at the top.
+
+---
+
+# Conclusions
+
+Across these questions, the most useful finding is not that pre-fight factors
+predict outcomes — it is **where each factor stops predicting them.**
+
+Weight division is the clearest case. It governs fight length across nine of the
+eleven divisions, producing a 29-percentage-point spread in how often fights
+reach the final bell, and the effect is concentrated in a single contrast:
+whether a fight ends in round one or goes the distance. Finishes in rounds two
+and three are nearly constant everywhere, between 12–21% and 6–9% respectively.
+So weight does not make fights end gradually sooner; it makes them more likely
+to end immediately, and otherwise leaves the fight alone.
+
+That effect then disappears. The two heaviest divisions cannot be told apart by
+any test we ran, and the division groupings are only partly stable — middleweight
+changes cluster membership depending on which features and linkage method are
+used. Both facts point the same way: the divisions are not a set of clean
+categories but a gradient with distinct ends and a blurry middle.
+
+<!-- TODO (whole team): add a paragraph tying in Questions 2, 3 and 4. Worth 10
+     basic + 5 detailed points, graded on whether the claims are actually
+     supported by the graphs. Do not overclaim — the detailed rating is
+     explicitly about the ACCURACY of the claims. -->
+
+::: {.callout-note}
+## To add
+A closing paragraph connecting the era, betting-market and age-gap findings to
+the pattern above.
+:::
+
+# Future work
+
+Several questions are visible from this analysis but could not be answered with
+the data and methods available to us.
+
+**Gender cannot be separated from weight.** All four women's divisions sit among
+the five lightest, so any apparent difference between men's and women's fights
+is perfectly confounded with weight. The two lightest women's divisions cluster
+together in every specification we tried, but we cannot say whether that is
+because they are women's divisions or because they are light. Answering it would
+need either a within-division comparison against men of comparable weight, or
+more women's divisions across a wider weight range than the UFC currently runs.
+
+**Fights are not independent observations.** Our analysis treats each of the
+`r format(nrow(bouts3), big.mark = ",")` bouts as a separate data point, but the
+same fighters appear many times, and a single fighter with an unusual style
+contributes repeatedly to their division's profile. Properly accounting for that
+needs a mixed-effects model with a per-fighter random effect, which is beyond
+the methods covered in this course.
+
+**Five-round fights are excluded.** The fight-length question requires every
+bout to have the same fifteen minutes available, so the 661 championship bouts
+scheduled for five rounds were dropped. Whether the same weight gradient holds
+over twenty-five minutes is genuinely open, and it is the more interesting case:
+title fights match the best fighters in each division, so the pacing may differ
+for reasons that have nothing to do with weight.
+
+**We observe outcomes, not mechanisms.** The data records *that* heavier fights
+end sooner, not *why*. The natural explanation is punching power, but we have no
+force measurements — only outcomes. Distinguishing a power effect from
+differences in pace, durability, or fighting style would need round-by-round
+strike data rather than one summary row per fight.
+
+<!-- TODO (whole team): add one or two future-work items specific to Questions
+     2, 3 and 4 — e.g. what Harrison's odds analysis could not settle, or what
+     Meera's age-gap question would need to separate age from experience. -->
+
+::: {.callout-note}
+## To add
+One future-work item each from Questions 2, 3 and 4.
+:::
+
+# References
+
+- TidyTuesday, week of 2026-07-07: UFC athletes and fight data.
+  <https://github.com/rfordatascience/tidytuesday/blob/main/data/2026/2026-07-07/readme.md>
+- `fightr` R package, compiling UFCStats, the Octagon API, and Kaggle sources.

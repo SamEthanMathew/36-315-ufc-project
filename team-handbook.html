@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>36-315 Final Project — Team Handbook</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; }
+  img, svg { max-width: 100%; height: auto; }
+</style>
+<style>
+  :root {
+    --ground:      #f4f7f7;
+    --surface:     #ffffff;
+    --surface-alt: #eaf0f1;
+    --ink:         #10181b;
+    --ink-soft:    #43555a;
+    --ink-faint:   #71858b;
+    --rule:        #d2dddf;
+    --rule-soft:   #e3ebec;
+    --accent:      #185f6b;
+    --accent-soft: #d3e6e8;
+    --ok:          #2f6a45;
+    --ok-soft:     #d8ebdf;
+    --wait:        #8a6016;
+    --wait-soft:   #f3e7cd;
+    --risk:        #94332f;
+    --risk-soft:   #f4dcda;
+    --shadow:      0 1px 2px rgba(16,24,27,.06), 0 6px 20px rgba(16,24,27,.05);
+
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground:      #0c1214;
+      --surface:     #141d20;
+      --surface-alt: #1b262a;
+      --ink:         #e8f0f1;
+      --ink-soft:    #a7bcc0;
+      --ink-faint:   #7b9196;
+      --rule:        #2b3a3e;
+      --rule-soft:   #1f2c30;
+      --accent:      #6fc3cf;
+      --accent-soft: #14343a;
+      --ok:          #86cfa3;
+      --ok-soft:     #16301f;
+      --wait:        #dcb86a;
+      --wait-soft:   #332714;
+      --risk:        #e89b94;
+      --risk-soft:   #36191a;
+      --shadow:      0 1px 2px rgba(0,0,0,.4), 0 6px 20px rgba(0,0,0,.3);
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground:      #0c1214;
+    --surface:     #141d20;
+    --surface-alt: #1b262a;
+    --ink:         #e8f0f1;
+    --ink-soft:    #a7bcc0;
+    --ink-faint:   #7b9196;
+    --rule:        #2b3a3e;
+    --rule-soft:   #1f2c30;
+    --accent:      #6fc3cf;
+    --accent-soft: #14343a;
+    --ok:          #86cfa3;
+    --ok-soft:     #16301f;
+    --wait:        #dcb86a;
+    --wait-soft:   #332714;
+    --risk:        #e89b94;
+    --risk-soft:   #36191a;
+    --shadow:      0 1px 2px rgba(0,0,0,.4), 0 6px 20px rgba(0,0,0,.3);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.6;
+    margin: 0;
+    padding: 0 20px 80px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; }
+
+  .eyebrow {
+    font-size: 11.5px; font-weight: 700; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--accent); margin: 0 0 10px;
+  }
+
+  header.masthead { padding: 56px 0 28px; border-bottom: 2px solid var(--ink); }
+  h1 {
+    font-size: clamp(30px, 5vw, 46px); line-height: 1.08; font-weight: 800;
+    letter-spacing: -.022em; margin: 0 0 14px; text-wrap: balance;
+  }
+  .standfirst {
+    font-size: 17.5px; color: var(--ink-soft); margin: 0; max-width: 62ch;
+  }
+
+  h2 {
+    font-size: 23px; font-weight: 750; letter-spacing: -.012em;
+    margin: 0 0 6px; text-wrap: balance;
+  }
+  .sec { margin-top: 52px; }
+  .sec > .lede { color: var(--ink-soft); margin: 0 0 20px; max-width: 68ch; }
+
+  h3 { font-size: 16px; font-weight: 700; margin: 0 0 4px; letter-spacing: -.005em; }
+
+  /* ---- deadline pair ---- */
+  .deadlines { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 26px; }
+  .dl {
+    background: var(--surface); border: 1px solid var(--rule);
+    border-top: 3px solid var(--accent);
+    border-radius: 3px; padding: 18px 18px 16px; box-shadow: var(--shadow);
+  }
+  .dl .what { font-weight: 700; font-size: 16.5px; margin: 0 0 2px; }
+  .dl .when { font-family: var(--mono); font-size: 13px; color: var(--accent); font-weight: 600; }
+  .dl .note { font-size: 13.5px; color: var(--ink-faint); margin: 8px 0 0; }
+
+  .alert {
+    margin-top: 16px; background: var(--risk-soft); border-left: 3px solid var(--risk);
+    border-radius: 0 3px 3px 0; padding: 14px 18px; font-size: 14.5px; color: var(--ink);
+  }
+  .alert strong { color: var(--risk); }
+
+  /* ---- tables ---- */
+  .tbl-wrap { overflow-x: auto; margin-top: 18px; border: 1px solid var(--rule); border-radius: 3px; background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; min-width: 580px; }
+  th {
+    text-align: left; font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--ink-faint); font-weight: 700; padding: 11px 14px;
+    border-bottom: 1px solid var(--rule); background: var(--surface-alt); white-space: nowrap;
+  }
+  td { padding: 11px 14px; border-bottom: 1px solid var(--rule-soft); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  td.num { font-variant-numeric: tabular-nums; }
+  code {
+    font-family: var(--mono); font-size: .88em; background: var(--surface-alt);
+    padding: 1px 5px; border-radius: 3px; color: var(--ink);
+  }
+
+  .pill {
+    display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .06em;
+    text-transform: uppercase; padding: 3px 8px; border-radius: 2px; white-space: nowrap;
+  }
+  .p-ok   { background: var(--ok-soft);   color: var(--ok); }
+  .p-wait { background: var(--wait-soft); color: var(--wait); }
+  .p-risk { background: var(--risk-soft); color: var(--risk); }
+
+  /* ---- person cards ---- */
+  .people { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; margin-top: 20px; }
+  .person {
+    background: var(--surface); border: 1px solid var(--rule); border-radius: 3px;
+    padding: 18px; box-shadow: var(--shadow);
+  }
+  .person.done { border-left: 3px solid var(--ok); }
+  .person.todo { border-left: 3px solid var(--wait); }
+  .person .hd { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+  .person .q { font-size: 13.5px; color: var(--ink-soft); margin: 0 0 12px; }
+  ul.check { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+  ul.check li { position: relative; padding-left: 22px; font-size: 14px; color: var(--ink-soft); }
+  ul.check li::before {
+    content: ""; position: absolute; left: 0; top: 5px; width: 11px; height: 11px;
+    border: 1.5px solid var(--rule); border-radius: 2px;
+  }
+  ul.check li.is-done { color: var(--ink-faint); text-decoration: line-through; }
+  ul.check li.is-done::before {
+    background: var(--ok); border-color: var(--ok);
+  }
+
+  /* ---- rules list ---- */
+  .rules { display: flex; flex-direction: column; gap: 2px; margin-top: 18px; }
+  .rule {
+    display: grid; grid-template-columns: 78px 1fr; gap: 16px; align-items: start;
+    background: var(--surface); border: 1px solid var(--rule); padding: 14px 16px;
+  }
+  .rule + .rule { border-top: 0; }
+  .rule .cost {
+    font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--accent);
+    font-variant-numeric: tabular-nums; padding-top: 1px;
+  }
+  .rule p { margin: 3px 0 0; font-size: 14px; color: var(--ink-soft); }
+
+  .files { margin-top: 18px; background: var(--surface); border: 1px solid var(--rule); border-radius: 3px; padding: 6px 0; }
+  .file { display: grid; grid-template-columns: 210px 1fr; gap: 14px; padding: 9px 18px; font-size: 14px; align-items: baseline; }
+  .file + .file { border-top: 1px solid var(--rule-soft); }
+  .file .nm { font-family: var(--mono); font-size: 12.5px; color: var(--accent); font-weight: 600; }
+  .file .ds { color: var(--ink-soft); }
+
+  footer { margin-top: 60px; padding-top: 20px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--ink-faint); }
+
+  @media (max-width: 620px) {
+    .rule { grid-template-columns: 1fr; gap: 4px; }
+    .file { grid-template-columns: 1fr; gap: 2px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="masthead">
+  <p class="eyebrow">36-315 · Fall 2026 · Group of four</p>
+  <h1>UFC Final Project — what's left, who owns it, and what it's worth</h1>
+  <p class="standfirst">Everything both rubrics require, turned into checklists. Sam's question is finished and is in the repo as a worked example of what a complete section looks like.</p>
+</header>
+
+<section class="sec">
+  <h2>Two deadlines, one moment</h2>
+  <p class="lede">The slides are due at the same time as the report — not on your presentation day. The professor set it that way so everyone gets equal prep time regardless of which day they present.</p>
+
+  <div class="deadlines">
+    <div class="dl">
+      <p class="what">HTML report</p>
+      <span class="when">MON 7 DEC · 11:59 PM ET</span>
+      <p class="note">Built from Quarto. Goes <strong>public</strong> to the Statistics &amp; Data Science department around 11 Dec and stays up unless we ask for removal.</p>
+    </div>
+    <div class="dl">
+      <p class="what">Presentation slides</p>
+      <span class="when">MON 7 DEC · 11:59 PM ET</span>
+      <p class="note">PDF format only — no exceptions stated in the rubric. We present in class on 8, 10 and 11 Dec.</p>
+    </div>
+  </div>
+
+  <div class="alert"><strong>Watch out:</strong> a lot of teams assume slides are due on their presentation day. They are not. Both files are due the same Monday night.</div>
+</section>
+
+<section class="sec">
+  <h2>Who owes what</h2>
+  <p class="lede">Each person owns one research question and the two graphs that answer it — one technique from Weeks 1–7, one from Weeks 8–14. If everyone does one of each, the report's half-coverage quota is satisfied automatically with four and four.</p>
+
+  <div class="people">
+
+    <div class="person done">
+      <div class="hd"><h3>Sam</h3><span class="pill p-ok">Complete</span></div>
+      <p class="q">Do the eleven divisions sort into a few fight-length profiles, and does that ordering track weight all the way up?</p>
+      <ul class="check">
+        <li class="is-done">Research question stated</li>
+        <li class="is-done">Graph 1 — survival curves (Weeks 1–7)</li>
+        <li class="is-done">Graph 2 — clustered heat map (Weeks 8–14)</li>
+        <li class="is-done">Both interpretations written</li>
+        <li class="is-done">KS test — covers the group's stats requirement</li>
+        <li class="is-done">Presentation slide</li>
+      </ul>
+    </div>
+
+    <div class="person todo">
+      <div class="hd"><h3>Jacob</h3><span class="pill p-wait">Outstanding</span></div>
+      <p class="q">How has the mix of fight finishes changed across eras, and does it differ by weight division?</p>
+      <ul class="check">
+        <li>Phrase the question so it motivates <em>why</em> this matters</li>
+        <li>Graph 1 — a Weeks 1–7 technique</li>
+        <li>Graph 2 — a Weeks 8–14 technique</li>
+        <li>Motivation sentence + interpretation for each graph</li>
+        <li>Your row in the sample-scope table</li>
+        <li>One slide, titled with your finding</li>
+      </ul>
+    </div>
+
+    <div class="person todo">
+      <div class="hd"><h3>Harrison</h3><span class="pill p-wait">Outstanding</span></div>
+      <p class="q">How does the predictive accuracy of betting odds vary with fighter experience and matchup competitiveness?</p>
+      <ul class="check">
+        <li>Phrase the question so it motivates <em>why</em> this matters</li>
+        <li>Graph 1 — a Weeks 1–7 technique</li>
+        <li>Graph 2 — a Weeks 8–14 technique</li>
+        <li>Motivation sentence + interpretation for each graph</li>
+        <li>Your row in the sample-scope table</li>
+        <li>One slide, titled with your finding</li>
+      </ul>
+    </div>
+
+    <div class="person todo">
+      <div class="hd"><h3>Meera</h3><span class="pill p-wait">Outstanding</span></div>
+      <p class="q">Does the younger fighter win more often as the age gap grows, and does that depend on weight division?</p>
+      <ul class="check">
+        <li>Phrase the question so it motivates <em>why</em> this matters</li>
+        <li>Graph 1 — a Weeks 1–7 technique</li>
+        <li>Graph 2 — a Weeks 8–14 technique</li>
+        <li>Motivation sentence + interpretation for each graph</li>
+        <li>Your row in the sample-scope table</li>
+        <li>One slide, titled with your finding</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<section class="sec">
+  <h2>The uniqueness matrix — fill this in before anyone builds</h2>
+  <p class="lede">Half your individual presentation grade is five all-or-nothing checks, and two of them are relative to your teammates. You cannot verify them alone, so settle this at a meeting.</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Member</th><th>Graph type</th><th>Variable nobody else uses</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Sam</strong></td>
+          <td>Survival curve (complement ECDF)</td>
+          <td><code>total_fight_time_secs</code></td>
+          <td><span class="pill p-ok">Locked</span></td>
+        </tr>
+        <tr>
+          <td><strong>Jacob</strong></td>
+          <td>— not yet chosen —</td>
+          <td><code>finish</code> or <code>date</code></td>
+          <td><span class="pill p-wait">Open</span></td>
+        </tr>
+        <tr>
+          <td><strong>Harrison</strong></td>
+          <td>— not yet chosen —</td>
+          <td><code>r_odds</code> / <code>b_odds</code></td>
+          <td><span class="pill p-wait">Open</span></td>
+        </tr>
+        <tr>
+          <td><strong>Meera</strong></td>
+          <td>— not yet chosen —</td>
+          <td><code>age_dif</code></td>
+          <td><span class="pill p-risk">Check</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="alert"><strong>Meera, read this one:</strong> you and Sam both use <code>weight_class</code>, so <code>age_dif</code> has to be your unique variable — and your graph type must not be another curve family, since Sam has taken that. Jacob and Harrison, confirm your two cells don't collide with each other either.</div>
+</section>
+
+<section class="sec">
+  <h2>Rules that cost real points</h2>
+  <p class="lede">Taken straight from the two rubrics. The number on the left is what it's worth.</p>
+
+  <div class="rules">
+    <div class="rule">
+      <span class="cost">50 pts</span>
+      <div>
+        <h3>The five presentation requirements are all-or-nothing</h3>
+        <p>Ten points each, binary: at least two variables (a dendrogram does <em>not</em> count), addresses only your question, one variable nobody else uses, a graph type nobody else uses, and text or annotation on the graph. Miss one and you lose the whole ten.</p>
+      </div>
+    </div>
+    <div class="rule">
+      <span class="cost">16 pts</span>
+      <div>
+        <h3>Graph count and the three report requirements</h3>
+        <p>Four points for reaching eight graphs, then four points each for: at least two per question, at least three from Weeks 1–7, and at least three from Weeks 8–14.</p>
+      </div>
+    </div>
+    <div class="rule">
+      <span class="cost">10 pts</span>
+      <div>
+        <h3>Every graph needs its own written interpretation</h3>
+        <p>Minus 2.5 points for each one missing. Eight graphs means eight interpretations — plus a motivating sentence before each.</p>
+      </div>
+    </div>
+    <div class="rule">
+      <span class="cost">10 pts</span>
+      <div>
+        <h3>Future work is a required section</h3>
+        <p>Name questions the project could not answer and say <em>why</em> — more data needed, a technique we haven't learned, a confound we can't separate. This is the section teams forget.</p>
+      </div>
+    </div>
+    <div class="rule">
+      <span class="cost">10 pts</span>
+      <div>
+        <h3>At least one formal statistical analysis</h3>
+        <p>A t-test, KS test, regression or similar, complementing a graph. <strong>Already done</strong> — Sam's permutation KS test covers this for the whole report.</p>
+      </div>
+    </div>
+    <div class="rule">
+      <span class="cost">9 pts</span>
+      <div>
+        <h3>Four clearly stated research questions</h3>
+        <p>Minus 2.25 for each one missing or unclear. They're also rated 0–5 on quality: a shallow question ("what does the distribution of X look like?") scores badly. Motivate yours with real-world context.</p>
+      </div>
+    </div>
+    <div class="rule">
+      <span class="cost">5 pts</span>
+      <div>
+        <h3>Assertion-Evidence slides</h3>
+        <p>Your slide title must be a sentence stating your finding. The rubric names the failure mode explicitly: do <em>not</em> title it "Research Question #2 Graphic".</p>
+      </div>
+    </div>
+    <div class="rule">
+      <span class="cost">—</span>
+      <div>
+        <h3>Two hard limits</h3>
+        <p>At most <strong>two 1D graphs</strong> across the entire report, and <strong>no pie charts</strong> anywhere. A faceted graph counts as one graph, not as the number of panels.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <h2>The repo, and how to add your part</h2>
+  <p class="lede">Everything lives in <code>36-315/FinalProject/</code>. Don't re-read the CSV or redefine the palette in your own file — the shared setup already did both, so all eight graphs come out looking like one report.</p>
+
+  <div class="files">
+    <div class="file"><span class="nm">_shared.R</span><span class="ds">Data loading, the shared theme, the division order and the colour palette. Everything sources this.</span></div>
+    <div class="file"><span class="nm">report.qmd</span><span class="ds">The report template. Every blank is marked <code>TODO</code> with what's wanted and who owns it.</span></div>
+    <div class="file"><span class="nm">slides.qmd</span><span class="ds">The deck. Renders straight to PDF with <code>quarto render slides.qmd --to beamer</code>.</span></div>
+    <div class="file"><span class="nm">graphs/sam_g1.R</span><span class="ds">Worked example — copy the structure for your own file.</span></div>
+    <div class="file"><span class="nm">graphs/&lt;you&gt;_g1.R</span><span class="ds">Your first graph. End the file leaving the finished plot in an object called <code>g1</code>.</span></div>
+    <div class="file"><span class="nm">graphs/&lt;you&gt;_g2.R</span><span class="ds">Your second graph, leaving it in <code>g2</code>. Then delete <code>#| eval: false</code> from your chunks.</span></div>
+  </div>
+</section>
+
+<section class="sec">
+  <h2>Open team decisions</h2>
+  <p class="lede">These need a group answer, not an individual one.</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Decision</th><th>Why it matters</th><th>Owner</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Which fights each question uses</strong></td>
+          <td>Sam's question needs three-round bouts only — 5,837 of 7,177 fights — because every fight must have the same fifteen minutes available. Nobody else has that constraint. If we don't state each subset, a reader comparing percentages across sections gets nonsense.</td>
+          <td>All four</td>
+        </tr>
+        <tr>
+          <td><strong>Catch Weight and Women's Featherweight</strong></td>
+          <td>71 and 30 fights. Sam excluded both as too small. If anyone includes them our division lists won't match across graphs.</td>
+          <td>All four</td>
+        </tr>
+        <tr>
+          <td><strong>Executive summary, conclusions, future work</strong></td>
+          <td>Worth 25 points between them and they can only be written once all four questions are done. Someone has to own the final pass.</td>
+          <td>Unassigned</td>
+        </tr>
+        <tr>
+          <td><strong>Who renders and submits</strong></td>
+          <td>Two files, two formats, one deadline. Pick a person and a buffer — not 11:40 PM.</td>
+          <td>Unassigned</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer>
+  Built from the Final Project Requirements, EDA Report Rubric and Presentation Rubric on Canvas. Point values are quoted from those rubrics; where this page summarises, the rubric wins.
+</footer>
+
+</div>
+</body>
+</html>
